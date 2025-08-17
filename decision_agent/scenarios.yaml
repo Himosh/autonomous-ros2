@@ -1,0 +1,173 @@
+scenarios:
+  # ---- TRAFFIC SIGNS ----
+  - name: "Speed Limit 40 Detected"
+    priority: 90
+    conditions:
+      - type: traffic_sign
+        value: "SLS-40"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.70
+    actions:
+      steering_angle: 0.0
+      brake: 0.3
+      acceleration: 0.2
+
+  - name: "Speed Limit 80 Detected"
+    priority: 85
+    conditions:
+      - type: traffic_sign
+        value: "SLS-80"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.70
+    actions:
+      steering_angle: 0.0
+      brake: 0.0
+      acceleration: 0.5
+
+  - name: "Yield / Give Way"
+    priority: 95
+    conditions:
+      - type: traffic_sign
+        value: "APR-10"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.65
+    actions:
+      steering_angle: 0.0
+      brake: 0.6
+      acceleration: 0.0
+
+  - name: "Pedestrian Crossing Ahead"
+    priority: 100
+    conditions:
+      - type: traffic_sign
+        value: "PHS-01"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.75
+    actions:
+      steering_angle: 0.0
+      brake: 1.0
+      acceleration: 0.0
+
+  - name: "Railway Crossing Warning"
+    priority: 95
+    conditions:
+      - type: traffic_sign
+        value: "RSS-02"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.60
+    actions:
+      steering_angle: 0.0
+      brake: 0.7
+      acceleration: 0.0
+
+  - name: "No Overtaking Zone"
+    priority: 80
+    conditions:
+      - type: traffic_sign
+        value: "OSD-01"
+    actions:
+      steering_angle: 0.0
+      brake: 0.1
+      acceleration: 0.2
+
+  - name: "Traffic Light - RED"
+    priority: 100
+    conditions:
+      - type: traffic_sign
+        value: "TLS-R"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.70
+    actions:
+      steering_angle: 0.0
+      brake: 1.0
+      acceleration: 0.0
+
+  - name: "Traffic Light - GREEN"
+    priority: 50
+    conditions:
+      - type: traffic_sign
+        value: "TLS-G"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.70
+    actions:
+      steering_angle: 0.0
+      brake: 0.0
+      acceleration: 0.8
+
+  - name: "Traffic Light - YELLOW"
+    priority: 80
+    conditions:
+      - type: traffic_sign
+        value: "TLS-Y"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.70
+    actions:
+      steering_angle: 0.0
+      brake: 0.5
+      acceleration: 0.0
+
+  # ---- GENERIC YOLO OBJECTS ----
+  - name: "Person Ahead (Center)"
+    priority: 100
+    conditions:
+      - type: object_label
+        value: "person"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.65
+      # center_x = (xmin + xmax)/2 screen normalized [0..1]; adapt in your evaluator
+      - type: bbox_center_x
+        operator: "between"
+        value: [0.4, 0.6]
+    actions:
+      steering_angle: 0.0
+      brake: 1.0
+      acceleration: 0.0
+
+  - name: "Car Close on Left"
+    priority: 75
+    conditions:
+      - type: object_label
+        value: "car"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.60
+      # left region: center_x < 0.33
+      - type: bbox_center_x
+        operator: "<"
+        value: 0.33
+      # large on-screen width implies closeness; width = xmax - xmin normalized
+      - type: bbox_width
+        operator: ">"
+        value: 0.25
+    actions:
+      steering_angle: 0.15     # slight right
+      brake: 0.2
+      acceleration: 0.1
+
+  - name: "Truck Ahead — Heavy Caution"
+    priority: 90
+    conditions:
+      - type: object_label
+        value: "truck"
+      - type: detection_confidence
+        operator: ">"
+        value: 0.60
+      - type: bbox_center_x
+        operator: "between"
+        value: [0.35, 0.65]
+      - type: bbox_height
+        operator: ">"
+        value: 0.35
+    actions:
+      steering_angle: 0.0
+      brake: 0.7
+      acceleration: 0.0
